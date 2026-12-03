@@ -6,3 +6,10 @@ target/
 .env.flashflow
 __pycache__/
 infra/.metrics-token
+
+# Generated benchmark outputs
+docs/benchmarks/*.json
+docs/benchmarks/*.png
+docs/benchmarks/*.txt
+docs/benchmarks/*.cast
+docs/demo.cast

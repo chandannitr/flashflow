@@ -1,9 +1,0 @@
-{"version": 2, "width": 120, "height": 24, "timestamp": 1796318503, "title": "FlashFlow local checkout and recovery"}
-[0.0, "o", "$ python3 scripts/smoke.py\r\n"]
-[1.548, "o", "Order outcomes ['CANCELLED', 'CONFIRMED', 'CANCELLED'] final available/reserved/sold 0 0 1\r\n"]
-[1.557, "o", "$ python3 scripts/gateway-load.py --label demo --seconds 2\r\n"]
-[6.693, "o", "{\"label\": \"demo\", \"elapsed\": 2.003202167, \"offered_per_second\": 120, \"status\": {\"429\": {\"count\": 139, \"rps\": 69.39, \"p50_ms\": 5.374, \"p95_ms\": 12.206, \"p99_ms\": 14.243}, \"200\": {\"count\": 101, \"rps\": 50.42, \"p50_ms\": 11.239, \"p95_ms\": 24.248, \"p99_ms\": 34.214}}}\r\n"]
-[6.706, "o", "$ python3 scripts/workflow-load.py --orders 100 --stock 1 --restart-order\r\n"]
-[8.276, "o", " Container flashflow-orders-1 Restarting\r\n"]
-[9.248, "o", " Container flashflow-orders-1 Started\r\n"]
-[23.895, "o", "{\"charged\": 1, \"sale\": \"28892539-c3e6-43d1-8516-cb90085efc2b\", \"orders\": 100, \"confirmed\": 1, \"cancelled\": 99, \"inventory\": \"0|0|1|1\", \"seconds\": 16.527, \"restarted\": true}\r\n"]
