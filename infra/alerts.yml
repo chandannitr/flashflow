@@ -1,0 +1,11 @@
+groups:
+  - name: commerce
+    rules:
+      - alert: InventoryConservationViolation
+        expr: flashflow_inventory_invariant_violations > 0
+      - alert: StalledOutbox
+        expr: flashflow_outbox_oldest_seconds > 120
+        for: 1m
+      - alert: StalledOrder
+        expr: flashflow_saga_stuck > 0
+        for: 1m

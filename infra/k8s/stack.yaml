@@ -1,0 +1,714 @@
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "orders-db"
+spec:
+  selector:
+    app: "orders-db"
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: "v1"
+kind: "PersistentVolumeClaim"
+metadata:
+  name: "orders-db"
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: "1Gi"
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "orders-db"
+spec:
+  replicas: 1
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app: "orders-db"
+  template:
+    metadata:
+      labels:
+        app: "orders-db"
+    spec:
+      containers:
+        - name: "orders-db"
+          image: "postgres:16-alpine"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 5432
+          env:
+            - name: "POSTGRES_USER"
+              value: "orders"
+            - name: "POSTGRES_DB"
+              value: "orders"
+            - name: "PGDATA"
+              value: "/var/lib/postgresql/data/pgdata"
+            - name: "POSTGRES_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "ORDERS_PASSWORD"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "1"
+              memory: "256Mi"
+          readinessProbe:
+            exec:
+              command:
+                - "pg_isready"
+                - "-U"
+                - "orders"
+            periodSeconds: 5
+          volumeMounts:
+            - name: "data"
+              mountPath: "/var/lib/postgresql/data"
+      volumes:
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: "orders-db"
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "inventory-db"
+spec:
+  selector:
+    app: "inventory-db"
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: "v1"
+kind: "PersistentVolumeClaim"
+metadata:
+  name: "inventory-db"
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: "1Gi"
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "inventory-db"
+spec:
+  replicas: 1
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app: "inventory-db"
+  template:
+    metadata:
+      labels:
+        app: "inventory-db"
+    spec:
+      containers:
+        - name: "inventory-db"
+          image: "postgres:16-alpine"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 5432
+          env:
+            - name: "POSTGRES_USER"
+              value: "inventory"
+            - name: "POSTGRES_DB"
+              value: "inventory"
+            - name: "PGDATA"
+              value: "/var/lib/postgresql/data/pgdata"
+            - name: "POSTGRES_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "INVENTORY_PASSWORD"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "1"
+              memory: "256Mi"
+          readinessProbe:
+            exec:
+              command:
+                - "pg_isready"
+                - "-U"
+                - "inventory"
+            periodSeconds: 5
+          volumeMounts:
+            - name: "data"
+              mountPath: "/var/lib/postgresql/data"
+      volumes:
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: "inventory-db"
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "payment-db"
+spec:
+  selector:
+    app: "payment-db"
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: "v1"
+kind: "PersistentVolumeClaim"
+metadata:
+  name: "payment-db"
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: "1Gi"
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "payment-db"
+spec:
+  replicas: 1
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app: "payment-db"
+  template:
+    metadata:
+      labels:
+        app: "payment-db"
+    spec:
+      containers:
+        - name: "payment-db"
+          image: "postgres:16-alpine"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 5432
+          env:
+            - name: "POSTGRES_USER"
+              value: "payment"
+            - name: "POSTGRES_DB"
+              value: "payment"
+            - name: "PGDATA"
+              value: "/var/lib/postgresql/data/pgdata"
+            - name: "POSTGRES_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "PAYMENT_PASSWORD"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "1"
+              memory: "256Mi"
+          readinessProbe:
+            exec:
+              command:
+                - "pg_isready"
+                - "-U"
+                - "payment"
+            periodSeconds: 5
+          volumeMounts:
+            - name: "data"
+              mountPath: "/var/lib/postgresql/data"
+      volumes:
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: "payment-db"
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "redis"
+spec:
+  selector:
+    app: "redis"
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "redis"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "redis"
+  template:
+    metadata:
+      labels:
+        app: "redis"
+    spec:
+      containers:
+        - name: "redis"
+          image: "redis:7-alpine"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 6379
+          env: []
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "1"
+              memory: "128Mi"
+          readinessProbe:
+            exec:
+              command:
+                - "redis-cli"
+                - "ping"
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "kafka"
+spec:
+  selector:
+    app: "kafka"
+  ports:
+    - port: 9092
+      targetPort: 9092
+---
+apiVersion: "v1"
+kind: "PersistentVolumeClaim"
+metadata:
+  name: "kafka"
+spec:
+  accessModes:
+    - "ReadWriteOnce"
+  resources:
+    requests:
+      storage: "1Gi"
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "kafka"
+spec:
+  replicas: 1
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app: "kafka"
+  template:
+    metadata:
+      labels:
+        app: "kafka"
+    spec:
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: "kafka"
+          image: "confluentinc/cp-kafka:7.5.0"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 9092
+          env:
+            - name: "KAFKA_NODE_ID"
+              value: "1"
+            - name: "KAFKA_PROCESS_ROLES"
+              value: "broker,controller"
+            - name: "KAFKA_CONTROLLER_QUORUM_VOTERS"
+              value: "1@localhost:9093"
+            - name: "KAFKA_LISTENERS"
+              value: "PLAINTEXT://:9092,CONTROLLER://:9093"
+            - name: "KAFKA_ADVERTISED_LISTENERS"
+              value: "PLAINTEXT://kafka:9092"
+            - name: "KAFKA_CONTROLLER_LISTENER_NAMES"
+              value: "CONTROLLER"
+            - name: "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP"
+              value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+            - name: "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR"
+              value: "1"
+            - name: "KAFKA_NUM_PARTITIONS"
+              value: "3"
+            - name: "CLUSTER_ID"
+              value: "MkU3OEVBNTcwNTJENDM2Qk"
+            - name: "KAFKA_HEAP_OPTS"
+              value: "-Xms128m -Xmx320m"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "2"
+              memory: "768Mi"
+          volumeMounts:
+            - name: "data"
+              mountPath: "/var/lib/kafka/data"
+          readinessProbe:
+            tcpSocket:
+              port: 9092
+      volumes:
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: "kafka"
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "orders"
+spec:
+  selector:
+    app: "orders"
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "orders"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "orders"
+  template:
+    metadata:
+      labels:
+        app: "orders"
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: "orders"
+          image: "flashflow/order-service:dev"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: "JWT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "JWT_SECRET"
+            - name: "REDIS_HOST"
+              value: "redis"
+            - name: "DATABASE_URL"
+              value: "jdbc:postgresql://orders-db:5432/orders"
+            - name: "DB_USER"
+              value: "orders"
+            - name: "KAFKA_SERVERS"
+              value: "kafka:9092"
+            - name: "DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "ORDERS_PASSWORD"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "2"
+              memory: "480Mi"
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: "/actuator/health"
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "inventory"
+spec:
+  selector:
+    app: "inventory"
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "inventory"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: "inventory"
+  template:
+    metadata:
+      labels:
+        app: "inventory"
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: "inventory"
+          image: "flashflow/inventory-service:dev"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: "JWT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "JWT_SECRET"
+            - name: "REDIS_HOST"
+              value: "redis"
+            - name: "DATABASE_URL"
+              value: "jdbc:postgresql://inventory-db:5432/inventory"
+            - name: "DB_USER"
+              value: "inventory"
+            - name: "KAFKA_SERVERS"
+              value: "kafka:9092"
+            - name: "DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "INVENTORY_PASSWORD"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "2"
+              memory: "480Mi"
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: "/actuator/health"
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "payment"
+spec:
+  selector:
+    app: "payment"
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "payment"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "payment"
+  template:
+    metadata:
+      labels:
+        app: "payment"
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: "payment"
+          image: "flashflow/payment-service:dev"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: "JWT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "JWT_SECRET"
+            - name: "REDIS_HOST"
+              value: "redis"
+            - name: "DATABASE_URL"
+              value: "jdbc:postgresql://payment-db:5432/payment"
+            - name: "DB_USER"
+              value: "payment"
+            - name: "KAFKA_SERVERS"
+              value: "kafka:9092"
+            - name: "DB_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "PAYMENT_PASSWORD"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "2"
+              memory: "480Mi"
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: "/actuator/health"
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "gateway"
+spec:
+  selector:
+    app: "gateway"
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "gateway"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "gateway"
+  template:
+    metadata:
+      labels:
+        app: "gateway"
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: "gateway"
+          image: "flashflow/api-gateway:dev"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: "JWT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "JWT_SECRET"
+            - name: "REDIS_HOST"
+              value: "redis"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "2"
+              memory: "480Mi"
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: "/actuator/health"
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "admission"
+spec:
+  selector:
+    app: "admission"
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "admission"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: "admission"
+  template:
+    metadata:
+      labels:
+        app: "admission"
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: "admission"
+          image: "flashflow/admission-service:dev"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: "JWT_SECRET"
+              valueFrom:
+                secretKeyRef:
+                  name: "flashflow-local"
+                  key: "JWT_SECRET"
+            - name: "REDIS_HOST"
+              value: "redis"
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "2"
+              memory: "480Mi"
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 3
+            failureThreshold: 60
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: "/actuator/health"
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3

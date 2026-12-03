@@ -1,0 +1,24 @@
+name: Verify FlashFlow
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./mvnw -B -Pintegration verify
+      - run: python3 scripts/dev-env.py
+      - run: docker compose --env-file .env.flashflow -f infra/compose.yml up -d
+      - run: |
+          curl --fail --retry-all-errors --retry 60 --retry-delay 2 http://localhost:18080/actuator/health
+          python3 scripts/smoke.py
+          python3 scripts/failure-checks.py
+          python3 scripts/workflow-load.py --orders 100 --stock 1 --restart-order
+      - if: failure()
+        run: docker compose --env-file .env.flashflow -f infra/compose.yml logs --tail 100
+      - if: always()
+        run: docker compose --env-file .env.flashflow -f infra/compose.yml down

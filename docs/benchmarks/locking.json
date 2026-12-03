@@ -1,0 +1,71 @@
+{
+  "results": [
+    {
+      "strategy": "conditional",
+      "clients": 24,
+      "attempts": 2400,
+      "committed": 2400,
+      "peak_waiters": 15,
+      "pgbench": [
+        "pgbench (16.16)",
+        "transaction type: /tmp/bench_80aa529dd0054282acd621bc230e2cd9.sql",
+        "scaling factor: 1",
+        "query mode: simple",
+        "number of clients: 24",
+        "number of threads: 4",
+        "maximum number of tries: 1",
+        "number of transactions per client: 100",
+        "number of transactions actually processed: 2400/2400",
+        "number of failed transactions: 0 (0.000%)",
+        "latency average = 4.474 ms",
+        "initial connection time = 8.685 ms",
+        "tps = 5364.626991 (without initial connection time)"
+      ]
+    },
+    {
+      "strategy": "pessimistic",
+      "clients": 24,
+      "attempts": 2400,
+      "committed": 2400,
+      "peak_waiters": 21,
+      "pgbench": [
+        "pgbench (16.16)",
+        "transaction type: /tmp/bench_7739cd3a6b8647a588163b1b97d42b3c.sql",
+        "scaling factor: 1",
+        "query mode: simple",
+        "number of clients: 24",
+        "number of threads: 4",
+        "maximum number of tries: 1",
+        "number of transactions per client: 100",
+        "number of transactions actually processed: 2400/2400",
+        "number of failed transactions: 0 (0.000%)",
+        "latency average = 8.094 ms",
+        "initial connection time = 9.174 ms",
+        "tps = 2965.331567 (without initial connection time)"
+      ]
+    },
+    {
+      "strategy": "optimistic",
+      "clients": 24,
+      "attempts": 2400,
+      "committed": 370,
+      "peak_waiters": 22,
+      "pgbench": [
+        "pgbench (16.16)",
+        "transaction type: /tmp/bench_9e83aab6b0e84e9da2c5b56bd17d1cac.sql",
+        "scaling factor: 1",
+        "query mode: simple",
+        "number of clients: 24",
+        "number of threads: 4",
+        "maximum number of tries: 1",
+        "number of transactions per client: 100",
+        "number of transactions actually processed: 2400/2400",
+        "number of failed transactions: 0 (0.000%)",
+        "latency average = 3.014 ms",
+        "initial connection time = 9.683 ms",
+        "tps = 7962.628729 (without initial connection time)"
+      ]
+    }
+  ],
+  "outbox_plan": "Limit  (cost=0.12..5.52 rows=1 width=492) (actual time=0.009..0.010 rows=0 loops=1)\n  Buffers: shared hit=1\n  ->  Index Scan using outstanding_events on outbox  (cost=0.12..5.52 rows=1 width=492) (actual time=0.008..0.009 rows=0 loops=1)\n        Buffers: shared hit=1\nPlanning:\n  Buffers: shared hit=155\nPlanning Time: 0.525 ms\nExecution Time: 0.030 ms"
+}

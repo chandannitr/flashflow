@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.DS_Store
+
+.env.flashflow
+__pycache__/
+infra/.metrics-token
